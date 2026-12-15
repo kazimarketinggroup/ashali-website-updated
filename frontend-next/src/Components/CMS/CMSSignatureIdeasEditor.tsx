@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Save, RefreshCw, Eye, ArrowUpRight } from "lucide-react";
+import { Save, RefreshCw, Eye, ArrowUpRight, Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import { useCMS } from "../../context/CMSContext";
 import { SignatureIdeasContent, IdeaItem } from "../../types/cms";
 
@@ -25,6 +25,43 @@ export const CMSSignatureIdeasEditor: React.FC = () => {
     });
   };
 
+  const handleAddIdea = () => {
+    setFormData((prev) => {
+      const nextNumber = String(prev.ideas.length + 1).padStart(2, "0");
+      return {
+        ...prev,
+        ideas: [...prev.ideas, { number: nextNumber, title: "", description: "" }],
+      };
+    });
+  };
+
+  const handleRemoveIdea = (index: number) => {
+    setFormData((prev) => ({
+      ...prev,
+      ideas: prev.ideas.filter((_, i) => i !== index),
+    }));
+  };
+
+  const handleMoveIdea = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    setFormData((prev) => {
+      if (target < 0 || target >= prev.ideas.length) return prev;
+      const ideas = [...prev.ideas];
+      [ideas[index], ideas[target]] = [ideas[target], ideas[index]];
+      return { ...prev, ideas };
+    });
+  };
+
+  // Preview + editor grid follow the card count, matching the live homepage layout
+  const previewGrid =
+    formData.ideas.length === 4
+      ? "sm:grid-cols-2 xl:grid-cols-4"
+      : formData.ideas.length === 2
+      ? "sm:grid-cols-2"
+      : formData.ideas.length === 1
+      ? "grid-cols-1"
+      : "md:grid-cols-3";
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
@@ -44,10 +81,10 @@ export const CMSSignatureIdeasEditor: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Three Ideas Built For This Moment
+            Signature Talks Section (Homepage)
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Manage the core thesis cards, numbering, headings, and speaking keynote button on the homepage.
+            Add, remove and reorder the talk cards, numbering, heading and keynote button on the homepage.
           </p>
         </div>
 
@@ -88,7 +125,7 @@ export const CMSSignatureIdeasEditor: React.FC = () => {
             {formData.heading}
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full text-left">
+          <div className={`grid grid-cols-1 gap-5 w-full text-left ${previewGrid}`}>
             {formData.ideas.map((idea, idx) => (
               <div
                 key={idea.number || idx}
@@ -160,20 +197,58 @@ export const CMSSignatureIdeasEditor: React.FC = () => {
 
         {/* 3 Idea Cards Editor */}
         <div className="space-y-4">
-          <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-            Signature Ideas (Cards 01, 02, 03)
-          </h2>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+              Signature Talk Cards ({formData.ideas.length})
+            </h2>
+            <button
+              type="button"
+              onClick={handleAddIdea}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#FF781D] to-[#E33C3C] hover:opacity-95 rounded-xl shadow-md shadow-orange-500/20 transition-all cursor-pointer"
+            >
+              <Plus size={14} />
+              <span>Add Talk Card</span>
+            </button>
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className={`grid grid-cols-1 gap-5 ${previewGrid}`}>
             {formData.ideas.map((idea, idx) => (
               <div
                 key={idx}
                 className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-orange-600 uppercase tracking-wider">
-                    Idea Card #{idx + 1}
+                    Talk Card #{idx + 1}
                   </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleMoveIdea(idx, -1)}
+                      disabled={idx === 0}
+                      className="p-1 text-slate-500 hover:text-[#FF781D] hover:bg-white rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                      title="Move left"
+                    >
+                      <ArrowUp size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleMoveIdea(idx, 1)}
+                      disabled={idx === formData.ideas.length - 1}
+                      className="p-1 text-slate-500 hover:text-[#FF781D] hover:bg-white rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                      title="Move right"
+                    >
+                      <ArrowDown size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveIdea(idx)}
+                      className="p-1 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                      title="Remove card"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                   <input
                     type="text"
                     value={idea.number}

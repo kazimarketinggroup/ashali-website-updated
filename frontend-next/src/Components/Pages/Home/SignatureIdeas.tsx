@@ -29,6 +29,12 @@ const defaultIdeas = [
     description:
       "Turn background, constraint and difference into momentum and commercial advantage.",
   },
+  {
+    number: "04",
+    title: "Sales Capability in the AI Era",
+    description:
+      "What the data says about how revenue teams really perform, and where AI helps or hurts.",
+  },
 ];
 
 /** §1 — "Three ideas built for this moment." */
@@ -41,6 +47,16 @@ const SignatureIdeas: React.FC = () => {
   const buttonLink = si?.buttonLink || "/speaking";
   const ideas = si?.ideas && si.ideas.length > 0 ? si.ideas : defaultIdeas;
 
+  // Grid adapts to how many cards the CMS holds (3 across, 4 becomes 2x2 then 4 across)
+  const gridCols =
+    ideas.length === 4
+      ? "sm:grid-cols-2 xl:grid-cols-4"
+      : ideas.length === 2
+      ? "sm:grid-cols-2"
+      : ideas.length === 1
+      ? "grid-cols-1"
+      : "md:grid-cols-3";
+
   return (
     <Section>
       <div className="flex flex-col items-center gap-12">
@@ -48,7 +64,7 @@ const SignatureIdeas: React.FC = () => {
           <SectionHeading>{heading}</SectionHeading>
         </Reveal>
 
-        <div className="grid w-full grid-cols-1 gap-5 md:grid-cols-3">
+        <div className={`grid w-full grid-cols-1 gap-5 ${gridCols}`}>
           {ideas.map((idea, i) => (
             <Reveal key={idea.number || i} delay={i * 0.08} className="h-full">
               <Card className="flex h-full flex-col">

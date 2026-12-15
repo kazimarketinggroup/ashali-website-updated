@@ -54,10 +54,7 @@ export const metadata: Metadata = {
     title: "Ash Ali | Entrepreneur, Investor & Keynote Speaker",
     description: "Helping people and organisations turn hidden advantage into performance.",
   },
-  // Preserves the old behaviour exactly: an empty data URI suppresses the
-  // browser's default /favicon.ico request. Revisit only if a real favicon is
-  // commissioned.
-  icons: { icon: "data:," },
+  // Favicon comes from the app/icon.svg file convention (brand "A" mark).
 };
 
 export const viewport = {

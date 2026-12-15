@@ -1,14 +1,25 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Edit2, Trash2, Clock, Users, CheckCircle, Eye, EyeOff } from "lucide-react";
+import {
+  Plus,
+  Edit2,
+  Trash2,
+  Clock,
+  Users,
+  CheckCircle,
+  Eye,
+  EyeOff,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
 import { useCMS } from "../../context/CMSContext";
 import { KeynoteItem } from "../../types/cms";
 import { CMSModal } from "./CMSModal";
 import { toast } from "sonner";
 
 export const CMSKeynotesManager: React.FC = () => {
-  const { cmsData, saveItem, deleteItem, toggleItem } = useCMS();
+  const { cmsData, saveItem, deleteItem, toggleItem, reorderItems } = useCMS();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<KeynoteItem | null>(null);
   const [quickPreviewItem, setQuickPreviewItem] = useState<KeynoteItem | null>(null);
@@ -24,6 +35,19 @@ export const CMSKeynotesManager: React.FC = () => {
     published: true,
     order: 1,
   });
+
+  // Display in saved display order (falls back to array position for legacy items)
+  const sortedKeynotes = [...cmsData.keynotes].sort(
+    (a, b) => (a.order ?? 999) - (b.order ?? 999)
+  );
+
+  const handleMove = async (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= sortedKeynotes.length) return;
+    const next = [...sortedKeynotes];
+    [next[index], next[target]] = [next[target], next[index]];
+    await reorderItems("keynotes", next.map((k) => k.id));
+  };
 
   const handleOpenAdd = () => {
     setEditingItem(null);
@@ -114,7 +138,7 @@ export const CMSKeynotesManager: React.FC = () => {
 
       {/* List of Keynotes */}
       <div className="space-y-4">
-        {cmsData.keynotes.map((item) => (
+        {sortedKeynotes.map((item, index) => (
           <div
             key={item.id}
             className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-start justify-between gap-6 group"
@@ -166,6 +190,30 @@ export const CMSKeynotesManager: React.FC = () => {
 
             {/* Actions */}
             <div className="flex lg:flex-col items-center gap-2 shrink-0 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+              <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg p-1">
+                <span className="px-1.5 text-[10px] font-bold text-slate-500 tabular-nums">
+                  #{index + 1}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleMove(index, -1)}
+                  disabled={index === 0}
+                  className="p-1.5 text-slate-600 hover:text-[#FF781D] hover:bg-white rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  title="Move up"
+                >
+                  <ArrowUp size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMove(index, 1)}
+                  disabled={index === sortedKeynotes.length - 1}
+                  className="p-1.5 text-slate-600 hover:text-[#FF781D] hover:bg-white rounded-md transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  title="Move down"
+                >
+                  <ArrowDown size={14} />
+                </button>
+              </div>
+
               <button
                 onClick={() => toggleItem("keynotes", item.id, "published")}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${

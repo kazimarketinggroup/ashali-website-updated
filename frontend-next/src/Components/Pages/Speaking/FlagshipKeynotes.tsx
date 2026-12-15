@@ -107,7 +107,9 @@ const FlagshipKeynotes: React.FC = () => {
     "Ash Ali working through ideas at a whiteboard with a small group of founders",
   ];
 
-  const cmsList = (cmsData?.keynotes || []).filter((k) => k.published !== false);
+  const cmsList = (cmsData?.keynotes || [])
+    .filter((k) => k.published !== false)
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
   const items: Keynote[] =
     cmsList.length > 0
       ? cmsList.map((k, idx) => ({

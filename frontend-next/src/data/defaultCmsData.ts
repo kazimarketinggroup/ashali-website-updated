@@ -114,6 +114,12 @@ export const defaultCmsData: CMSData = {
         description:
           "Turn background, constraint and difference into momentum and commercial advantage.",
       },
+      {
+        number: "04",
+        title: "Sales Capability in the AI Era",
+        description:
+          "What the data says about how revenue teams really perform, and where AI helps or hurts.",
+      },
     ],
   },
 

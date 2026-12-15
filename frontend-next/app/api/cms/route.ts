@@ -75,6 +75,24 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: true, message: "Item saved successfully", data: currentData });
       }
 
+      case "reorder_items": {
+        const { collection, ids } = payload as { collection?: string; ids?: string[] };
+        if (!collection || !Array.isArray(ids)) {
+          return NextResponse.json({ success: false, error: "Collection and ids required" }, { status: 400 });
+        }
+
+        const list = (dataRecord[collection] as Array<{ id: string; order?: number }>) || [];
+        const byId = new Map(list.map((i) => [i.id, i]));
+        const ordered = ids.map((id) => byId.get(id)).filter(Boolean) as Array<{ id: string; order?: number }>;
+        // Keep any items missing from the incoming id list at the end
+        const remaining = list.filter((i) => !ids.includes(i.id));
+        const merged = [...ordered, ...remaining].map((item, idx) => ({ ...item, order: idx + 1 }));
+
+        dataRecord[collection] = merged;
+        await saveCmsData(currentData);
+        return NextResponse.json({ success: true, message: "Order updated", data: currentData });
+      }
+
       case "delete_item": {
         const { collection, id } = payload;
         if (!collection || !id) {

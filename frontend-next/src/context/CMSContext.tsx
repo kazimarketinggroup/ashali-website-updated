@@ -12,6 +12,7 @@ interface CMSContextType {
   updateSection: (section: keyof CMSData, data: unknown) => Promise<boolean>;
   saveItem: (collection: keyof CMSData, item: Record<string, unknown>) => Promise<boolean>;
   deleteItem: (collection: keyof CMSData, id: string) => Promise<boolean>;
+  reorderItems: (collection: keyof CMSData, ids: string[]) => Promise<boolean>;
   toggleItem: (collection: keyof CMSData, id: string, field?: string) => Promise<boolean>;
   updateInquiryStatus: (
     id: string,
@@ -257,6 +258,61 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return updated;
     });
     toast.success("Item deleted locally");
+    return true;
+  };
+
+  const reorderItems = async (
+    collection: keyof CMSData,
+    ids: string[]
+  ): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reorder_items", payload: { collection, ids } }),
+      });
+
+      if (res.status === 401) {
+        toast.error("Admin session expired. Please sign in again.");
+        return false;
+      }
+
+      if (res.ok) {
+        const result = await res.json().catch(() => null);
+        if (result && result.success && result.data) {
+          setCmsData(result.data);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(result.data));
+          toast.success("Order updated!");
+          return true;
+        }
+      }
+    } catch {
+      // Fallback below
+    }
+
+    // Local state fallback
+    setCmsData((prev) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const list = (((prev as any)[collection] || []) as Array<{ id: string; order?: number }>);
+      const byId = new Map(list.map((i) => [i.id, i]));
+      const ordered = ids
+        .map((id) => byId.get(id))
+        .filter(Boolean) as Array<{ id: string; order?: number }>;
+      const remaining = list.filter((i) => !ids.includes(i.id));
+      const merged = [...ordered, ...remaining].map((item, idx) => ({ ...item, order: idx + 1 }));
+      const updated = {
+        ...prev,
+        [collection]: merged,
+        lastUpdated: new Date().toISOString(),
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
+    toast.success("Order updated locally");
     return true;
   };
 
@@ -564,6 +620,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateSection,
         saveItem,
         deleteItem,
+        reorderItems,
         toggleItem,
         updateInquiryStatus,
         deleteInquiry,
@@ -588,6 +645,7 @@ export const useCMS = (): CMSContextType => {
       updateSection: async () => false,
       saveItem: async () => false,
       deleteItem: async () => false,
+      reorderItems: async () => false,
       toggleItem: async () => false,
       updateInquiryStatus: async () => false,
       deleteInquiry: async () => false,
