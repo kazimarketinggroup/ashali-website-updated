@@ -390,6 +390,34 @@ export const defaultCmsData: CMSData = {
       published: true,
       order: 3,
     },
+    {
+      id: "kn-4",
+      number: "04",
+      title: "Sales Capability in the AI Era",
+      subtitle: "Future of Work of Sales Leaders",
+      promise:
+        "What the data says about how revenue teams really perform, and where AI helps or hurts.",
+      badge: "Flagship Keynote 04",
+      duration: "45\u201360 mins",
+      targetAudience: "Enterprise Leaders, C-Suite, Global Summits",
+      bestFor: "GTM, marketing, sales and growth audiences",
+      description:
+        "What the data says about how revenue teams really perform, and where AI helps or hurts. For GTM, marketing, sales and growth audiences.",
+      takeaways: [
+        "See where perception and performance diverge in their own team",
+        "Separate the sales capabilities AI can support from those that must stay human",
+        "Choose two or three capability priorities instead of buying more tools",
+        "Ask better questions of their own pipeline and coaching data",
+      ],
+      outcomes: [
+        "See where perception and performance diverge in their own team",
+        "Separate the sales capabilities AI can support from those that must stay human",
+        "Choose two or three capability priorities instead of buying more tools",
+        "Ask better questions of their own pipeline and coaching data",
+      ],
+      published: true,
+      order: 4,
+    },
   ],
 
   workshops: [
