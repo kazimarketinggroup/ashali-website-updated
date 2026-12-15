@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Plus,
   Edit2,
@@ -14,6 +14,7 @@ import {
   ArrowDown,
   Save,
   Type,
+  RefreshCw,
 } from "lucide-react";
 import { useCMS } from "../../context/CMSContext";
 import { KeynoteItem } from "../../types/cms";
@@ -38,17 +39,6 @@ export const CMSKeynotesManager: React.FC = () => {
     order: 1,
   });
 
-  const [sectionHeading, setSectionHeading] = useState(
-    cmsData.keynotesSection?.heading || ""
-  );
-  const [isSavingHeading, setIsSavingHeading] = useState(false);
-
-  const handleSaveHeading = async () => {
-    setIsSavingHeading(true);
-    await updateSection("keynotesSection", { heading: sectionHeading });
-    setIsSavingHeading(false);
-  };
-
   // Display in saved display order (falls back to array position for legacy items)
   const sortedKeynotes = [...cmsData.keynotes].sort(
     (a, b) => (a.order ?? 999) - (b.order ?? 999)
@@ -59,6 +49,35 @@ export const CMSKeynotesManager: React.FC = () => {
   const autoHeadingPreview = `${
     countWords[livePublishedCount] || String(livePublishedCount)
   } ${livePublishedCount === 1 ? "keynote" : "keynotes"}, each built around a decision the room needs to make.`;
+
+  // What the public page is showing right now: the saved heading, or the
+  // generated one when nothing is saved.
+  const savedHeading = cmsData.keynotesSection?.heading?.trim() || "";
+  const liveHeading = savedHeading || autoHeadingPreview;
+
+  const [sectionHeading, setSectionHeading] = useState(liveHeading);
+  const [headingEdited, setHeadingEdited] = useState(false);
+  const [isSavingHeading, setIsSavingHeading] = useState(false);
+  const [headingSaved, setHeadingSaved] = useState(false);
+
+  // CMS data arrives after mount, so refill the box until the editor types.
+  useEffect(() => {
+    if (!headingEdited) setSectionHeading(liveHeading);
+  }, [liveHeading, headingEdited]);
+
+  const handleSaveHeading = async () => {
+    setIsSavingHeading(true);
+    await updateSection("keynotesSection", { heading: sectionHeading.trim() });
+    setIsSavingHeading(false);
+    setHeadingEdited(false);
+    setHeadingSaved(true);
+    setTimeout(() => setHeadingSaved(false), 3000);
+  };
+
+  const handleResetHeading = async () => {
+    setSectionHeading(autoHeadingPreview);
+    setHeadingEdited(true);
+  };
 
   const handleMove = async (index: number, direction: -1 | 1) => {
     const target = index + direction;
@@ -157,29 +176,49 @@ export const CMSKeynotesManager: React.FC = () => {
 
       {/* Section Heading Editor */}
       <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-        <div className="flex items-center gap-2">
-          <Type size={15} className="text-[#FF781D]" />
-          <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-            Keynotes Page Section Heading
-          </h2>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Type size={15} className="text-[#FF781D]" />
+            <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+              Keynotes Page Section Heading
+            </h2>
+          </div>
+          {headingSaved && (
+            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+              ✓ Saved &amp; live on website!
+            </span>
+          )}
         </div>
+
         <p className="text-xs text-slate-500">
-          The big line above the keynote cards on the public Keynotes page. Leave it empty
-          to generate it automatically from how many keynotes are live (currently:{" "}
-          <span className="font-semibold text-slate-700">
-            &ldquo;{autoHeadingPreview}&rdquo;
-          </span>
-          ). You can also write <code className="px-1 bg-slate-100 rounded">{"{count}"}</code>{" "}
-          inside your own text and it will be replaced with the live number.
+          The big line above the keynote cards on the public Keynotes page. The box below
+          holds what the website is showing right now — edit it and press Save. Write{" "}
+          <code className="px-1 bg-slate-100 rounded">{"{count}"}</code> anywhere in the text
+          and it is replaced with the live number of keynotes ({livePublishedCount}).
         </p>
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <input
-            type="text"
-            value={sectionHeading}
-            onChange={(e) => setSectionHeading(e.target.value)}
-            placeholder={autoHeadingPreview}
-            className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#FF781D]"
-          />
+
+        <textarea
+          rows={2}
+          value={sectionHeading}
+          onChange={(e) => {
+            setHeadingEdited(true);
+            setSectionHeading(e.target.value);
+          }}
+          placeholder={autoHeadingPreview}
+          className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#FF781D]"
+        />
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <button
+            type="button"
+            onClick={handleResetHeading}
+            className="px-3.5 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            title="Put the automatic wording back in the box"
+          >
+            <RefreshCw size={13} />
+            <span>Use automatic wording</span>
+          </button>
+
           <button
             type="button"
             onClick={handleSaveHeading}
