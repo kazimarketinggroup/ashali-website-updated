@@ -148,13 +148,18 @@ const FlagshipKeynotes: React.FC = () => {
   const countWord = countWords[items.length] || String(items.length);
   const keynoteNoun = items.length === 1 ? "keynote" : "keynotes";
 
+  // CMS override wins; {count} inside it is replaced with the live count.
+  const cmsHeading = cmsData?.keynotesSection?.heading?.trim();
+  const heading = cmsHeading
+    ? cmsHeading.replace(/\{count\}/gi, countWord.toLowerCase())
+    : `${countWord} ${keynoteNoun}, each built around a decision the room needs to make.`;
+
   return (
     <Section id="keynotes">
       <div className="flex flex-col gap-12">
         <Reveal className="mx-auto max-w-3xl text-center">
           <SectionHeading>
-            {countWord} {keynoteNoun}, each built around a decision the room needs to
-            make.
+            {heading}
           </SectionHeading>
         </Reveal>
 

@@ -304,6 +304,11 @@ export const defaultCmsData: CMSData = {
     },
   ],
 
+  keynotesSection: {
+    // Empty = auto heading driven by how many keynotes are published.
+    heading: "",
+  },
+
   keynotes: [
     {
       id: "kn-1",

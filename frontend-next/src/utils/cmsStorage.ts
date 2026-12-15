@@ -129,6 +129,9 @@ export function mergeWithDefaults(partial: Partial<CMSData>): CMSData {
     buildingBridges: { ...defaultCmsData.buildingBridges, ...(partial.buildingBridges || {}) } as CMSData["buildingBridges"],
     finalCta: { ...defaultCmsData.finalCta, ...(partial.finalCta || {}) },
     footer: { ...defaultCmsData.footer, ...(partial.footer || {}) },
+    keynotesSection: {
+      heading: partial.keynotesSection?.heading ?? defaultCmsData.keynotesSection?.heading ?? "",
+    },
     siteSettings: { ...defaultCmsData.siteSettings, ...(partial.siteSettings || {}) },
     privacyPolicy: { ...defaultCmsData.privacyPolicy, ...(partial.privacyPolicy || {}) },
     termsConditions: { ...defaultCmsData.termsConditions, ...(partial.termsConditions || {}) },

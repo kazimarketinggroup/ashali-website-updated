@@ -335,6 +335,11 @@ export interface ProjectCard {
   published?: boolean;
 }
 
+export interface KeynotesSectionContent {
+  /** Leave empty to auto-generate "Four keynotes, each built around...". Supports a {count} token. */
+  heading: string;
+}
+
 export interface CMSData {
   version: string;
   lastUpdated: string;
@@ -349,6 +354,7 @@ export interface CMSData {
   finalCta: FinalCtaContent;
   footer: FooterContent;
   updates: UpdateItem[];
+  keynotesSection?: KeynotesSectionContent;
   keynotes: KeynoteItem[];
   workshops: WorkshopItem[];
   faqs: FaqItem[];

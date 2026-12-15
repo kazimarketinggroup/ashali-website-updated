@@ -12,6 +12,8 @@ import {
   EyeOff,
   ArrowUp,
   ArrowDown,
+  Save,
+  Type,
 } from "lucide-react";
 import { useCMS } from "../../context/CMSContext";
 import { KeynoteItem } from "../../types/cms";
@@ -19,7 +21,7 @@ import { CMSModal } from "./CMSModal";
 import { toast } from "sonner";
 
 export const CMSKeynotesManager: React.FC = () => {
-  const { cmsData, saveItem, deleteItem, toggleItem, reorderItems } = useCMS();
+  const { cmsData, saveItem, deleteItem, toggleItem, reorderItems, updateSection } = useCMS();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<KeynoteItem | null>(null);
   const [quickPreviewItem, setQuickPreviewItem] = useState<KeynoteItem | null>(null);
@@ -36,10 +38,27 @@ export const CMSKeynotesManager: React.FC = () => {
     order: 1,
   });
 
+  const [sectionHeading, setSectionHeading] = useState(
+    cmsData.keynotesSection?.heading || ""
+  );
+  const [isSavingHeading, setIsSavingHeading] = useState(false);
+
+  const handleSaveHeading = async () => {
+    setIsSavingHeading(true);
+    await updateSection("keynotesSection", { heading: sectionHeading });
+    setIsSavingHeading(false);
+  };
+
   // Display in saved display order (falls back to array position for legacy items)
   const sortedKeynotes = [...cmsData.keynotes].sort(
     (a, b) => (a.order ?? 999) - (b.order ?? 999)
   );
+
+  const livePublishedCount = sortedKeynotes.filter((k) => k.published !== false).length;
+  const countWords = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  const autoHeadingPreview = `${
+    countWords[livePublishedCount] || String(livePublishedCount)
+  } ${livePublishedCount === 1 ? "keynote" : "keynotes"}, each built around a decision the room needs to make.`;
 
   const handleMove = async (index: number, direction: -1 | 1) => {
     const target = index + direction;
@@ -134,6 +153,43 @@ export const CMSKeynotesManager: React.FC = () => {
           <Plus size={16} />
           <span>Add New Keynote Topic</span>
         </button>
+      </div>
+
+      {/* Section Heading Editor */}
+      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+        <div className="flex items-center gap-2">
+          <Type size={15} className="text-[#FF781D]" />
+          <h2 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+            Keynotes Page Section Heading
+          </h2>
+        </div>
+        <p className="text-xs text-slate-500">
+          The big line above the keynote cards on the public Keynotes page. Leave it empty
+          to generate it automatically from how many keynotes are live (currently:{" "}
+          <span className="font-semibold text-slate-700">
+            &ldquo;{autoHeadingPreview}&rdquo;
+          </span>
+          ). You can also write <code className="px-1 bg-slate-100 rounded">{"{count}"}</code>{" "}
+          inside your own text and it will be replaced with the live number.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <input
+            type="text"
+            value={sectionHeading}
+            onChange={(e) => setSectionHeading(e.target.value)}
+            placeholder={autoHeadingPreview}
+            className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-[#FF781D]"
+          />
+          <button
+            type="button"
+            onClick={handleSaveHeading}
+            disabled={isSavingHeading}
+            className="px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-[#FF781D] to-[#E33C3C] hover:opacity-95 rounded-xl shadow-md shadow-orange-500/20 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+          >
+            <Save size={14} />
+            <span>{isSavingHeading ? "Saving..." : "Save Heading"}</span>
+          </button>
+        </div>
       </div>
 
       {/* List of Keynotes */}
