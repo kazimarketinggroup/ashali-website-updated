@@ -37,12 +37,12 @@ const defaultIdeas = [
   },
 ];
 
-/** §1 — "Three ideas built for this moment." */
+/** §1 — "Four ideas built for this moment." */
 const SignatureIdeas: React.FC = () => {
   const { cmsData } = useCMS();
   const si = cmsData?.signatureIdeas;
 
-  const heading = si?.heading || "Three ideas built for this moment.";
+  const heading = si?.heading || "Four ideas built for this moment.";
   const buttonText = si?.buttonText || "See the full keynotes";
   const buttonLink = si?.buttonLink || "/speaking";
   const ideas = si?.ideas && si.ideas.length > 0 ? si.ideas : defaultIdeas;

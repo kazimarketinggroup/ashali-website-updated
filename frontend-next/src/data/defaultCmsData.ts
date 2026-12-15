@@ -93,7 +93,7 @@ export const defaultCmsData: CMSData = {
   },
 
   signatureIdeas: {
-    heading: "Three ideas built for this moment.",
+    heading: "Four ideas built for this moment.",
     buttonText: "See the full keynotes",
     buttonLink: "/speaking",
     ideas: [

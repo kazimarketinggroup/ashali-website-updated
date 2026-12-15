@@ -130,12 +130,31 @@ const FlagshipKeynotes: React.FC = () => {
         }))
       : keynotes;
 
+  // Heading counts the keynotes actually rendered, so it cannot go stale
+  // when a keynote is added or removed in the CMS.
+  const countWords = [
+    "No",
+    "One",
+    "Two",
+    "Three",
+    "Four",
+    "Five",
+    "Six",
+    "Seven",
+    "Eight",
+    "Nine",
+    "Ten",
+  ];
+  const countWord = countWords[items.length] || String(items.length);
+  const keynoteNoun = items.length === 1 ? "keynote" : "keynotes";
+
   return (
     <Section id="keynotes">
       <div className="flex flex-col gap-12">
         <Reveal className="mx-auto max-w-3xl text-center">
           <SectionHeading>
-            Three keynotes, each built around a decision the room needs to make.
+            {countWord} {keynoteNoun}, each built around a decision the room needs to
+            make.
           </SectionHeading>
         </Reveal>
 
